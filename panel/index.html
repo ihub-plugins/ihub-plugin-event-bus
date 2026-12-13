@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Event Bus</title>
+  <link rel="stylesheet" href="/api/event-bus/assets/style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="dot"></span>
+        <span id="brandTitle">Event Bus</span>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="sRules">0</b><span id="lRules">Rules</span></div>
+        <div class="stat"><b id="sToday">0</b><span id="lToday">Today</span></div>
+        <div class="stat"><b id="sWatch">0</b><span id="lWatch">Watchers</span></div>
+      </div>
+    </header>
+
+    <nav class="nav">
+      <div class="tabs">
+        <button class="tab active" data-view="rules" id="tabRules">Rules Studio</button>
+        <button class="tab" data-view="stream" id="tabStream">Live Stream</button>
+        <button class="tab" data-view="bin" id="tabBin">RequestBin</button>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn primary" id="btnNewRule">+ New Rule</button>
+      </div>
+    </nav>
+
+    <main class="main">
+      <!-- Rules View -->
+      <section class="view active" id="view-rules">
+        <div class="section-head">
+          <span class="section-title" id="hActiveRules">Automation Rules</span>
+          <span class="muted" id="hRuleHint">Trigger → Condition → Action</span>
+        </div>
+        <div class="grid" id="rulesGrid"></div>
+
+        <div class="section-head" style="margin-top:8px">
+          <span class="section-title" id="hPresets">One-Click Starter Presets</span>
+        </div>
+        <div class="grid" id="presetsGrid"></div>
+
+        <div class="section-head" style="margin-top:8px">
+          <span class="section-title" id="hWatchers">Temporary Agent Watchers (MCP)</span>
+        </div>
+        <div class="grid" id="watchersGrid"></div>
+      </section>
+
+      <!-- Live Stream View -->
+      <section class="view" id="view-stream">
+        <div class="composer">
+          <input class="input mono" id="emitTopic" placeholder="topic (e.g. agent.need_you)" style="width:190px" />
+          <input class="input" id="emitTitle" placeholder="Event title..." style="flex:1;min-width:180px" />
+          <select class="select" id="emitSev">
+            <option value="info">info</option>
+            <option value="warn">warn</option>
+            <option value="alert">alert</option>
+          </select>
+          <button class="btn primary" id="btnEmit">Emit</button>
+          <button class="btn danger" id="btnClear">Clear</button>
+        </div>
+        <div class="event-list" id="streamList"></div>
+      </section>
+
+      <!-- RequestBin View -->
+      <section class="view" id="view-bin">
+        <div class="bin-box">
+          <div class="section-head">
+            <span class="section-title" id="hBinTitle">Local Webhook Catcher (RequestBin)</span>
+            <span class="muted" id="hBinSub">POST any JSON payload to capture &amp; trigger rules</span>
+          </div>
+          <div class="url-bar">
+            <input class="input mono" id="binChannel" value="dev" style="width:120px" />
+            <div class="url-display" id="binUrl">/api/event-bus/hook/dev</div>
+            <button class="btn" id="btnCopyUrl">Copy URL</button>
+            <button class="btn primary" id="btnPingBin">Test Ping</button>
+          </div>
+          <pre class="code-box" id="binCurl"></pre>
+        </div>
+        <div class="event-list" id="binList"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Rule Modal -->
+  <div class="modal-bg" id="ruleModal">
+    <div class="modal">
+      <div class="card-row">
+        <span class="card-title" id="modalTitle">New Automation Rule</span>
+        <button class="btn" id="btnCloseModal">×</button>
+      </div>
+      <div class="field">
+        <label id="lblRuleName">Rule Name</label>
+        <input class="input" id="rName" placeholder="e.g. Build Complete Alert" />
+      </div>
+      <div class="field">
+        <label id="lblRuleTopic">Trigger Topic (supports wildcards like webhook.*)</label>
+        <input class="input mono" id="rTopic" placeholder="webhook.ci" />
+      </div>
+      <div class="field">
+        <label id="lblRuleCond">Optional Condition (field / op / value)</label>
+        <div style="display:flex;gap:6px">
+          <input class="input mono" id="rCondField" placeholder="payload.status" style="flex:1" />
+          <select class="select" id="rCondOp">
+            <option value="eq">==</option>
+            <option value="neq">!=</option>
+            <option value="contains">contains</option>
+            <option value="gt">&gt;</option>
+            <option value="lt">&lt;</option>
+            <option value="exists">exists</option>
+          </select>
+          <input class="input mono" id="rCondVal" placeholder="failed" style="width:110px" />
+        </div>
+      </div>
+      <div class="field">
+        <label id="lblRuleAction">Action</label>
+        <select class="select" id="rActionType">
+          <option value="notify">macOS Notification (notify)</option>
+          <option value="wall_alert">ihub Wall Alert (wall_alert)</option>
+          <option value="log">Append Local Log (log)</option>
+          <option value="http_call">HTTP POST / Local API (http_call)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label id="lblRuleTarget">Message Template / Target URL / Log File</label>
+        <input class="input mono" id="rActionParam" placeholder="{{title}}" />
+      </div>
+      <div class="card-row" style="justify-content:flex-end;margin-top:4px">
+        <button class="btn" id="btnCancelModal">Cancel</button>
+        <button class="btn primary" id="btnSaveRule">Save Rule</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/api/event-bus/assets/app.js"></script>
+</body>
+</html>

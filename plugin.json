@@ -1,0 +1,317 @@
+{
+  "schema": 1,
+  "id": "event-bus",
+  "name": "@name",
+  "icon": "sync",
+  "description": "@description",
+  "keywords": "event bus webhook requestbin automation trigger action rule notify pipe 事件总线 自动化 联动 规则 通知",
+  "kind": "third-party",
+  "trust": "full",
+  "version": "0.1.0",
+  "min_ihub": "0.1.0",
+  "license": "MIT",
+  "enable": {
+    "default": true
+  },
+  "faces": {
+    "routes": [
+      {
+        "method": "GET",
+        "path": "/api/event-bus/snapshot",
+        "handler": "_route_snapshot",
+        "params": [
+          {
+            "name": "limit",
+            "type": "int",
+            "required": false,
+            "default": 50,
+            "ge": 1,
+            "le": 200,
+            "help": "@param.limit"
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/api/event-bus/emit",
+        "handler": "_route_emit"
+      },
+      {
+        "method": "POST",
+        "path": "/api/event-bus/hook/{channel}",
+        "handler": "_route_hook"
+      },
+      {
+        "method": "GET",
+        "path": "/api/event-bus/hook/{channel}",
+        "handler": "_route_hook_get"
+      },
+      {
+        "method": "GET",
+        "path": "/api/event-bus/events",
+        "handler": "_route_events",
+        "params": [
+          {
+            "name": "topic",
+            "type": "str",
+            "required": false,
+            "default": "",
+            "help": "@param.topic"
+          },
+          {
+            "name": "limit",
+            "type": "int",
+            "required": false,
+            "default": 50,
+            "ge": 1,
+            "le": 200,
+            "help": "@param.limit"
+          },
+          {
+            "name": "since_ts",
+            "type": "int",
+            "required": false,
+            "default": 0,
+            "help": "@param.since_ts"
+          }
+        ]
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/event-bus/events",
+        "handler": "_route_events_clear",
+        "params": []
+      },
+      {
+        "method": "GET",
+        "path": "/api/event-bus/rules",
+        "handler": "_route_rules_list",
+        "params": []
+      },
+      {
+        "method": "POST",
+        "path": "/api/event-bus/rules",
+        "handler": "_route_rules_save"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/event-bus/rules/{rule_id}",
+        "handler": "_route_rules_delete",
+        "params": []
+      },
+      {
+        "method": "POST",
+        "path": "/api/event-bus/rules/{rule_id}/test",
+        "handler": "_route_rules_test",
+        "params": []
+      },
+      {
+        "method": "GET",
+        "path": "/api/event-bus/watchers",
+        "handler": "_route_watchers_list",
+        "params": []
+      },
+      {
+        "method": "POST",
+        "path": "/api/event-bus/watchers",
+        "handler": "_route_watchers_create"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/event-bus/watchers/{watcher_id}",
+        "handler": "_route_watchers_delete",
+        "params": []
+      },
+      {
+        "method": "GET",
+        "path": "/api/event-bus/assets/{name}",
+        "handler": "_route_asset",
+        "params": []
+      }
+    ],
+    "mcp": [
+      {
+        "name": "event_bus_emit",
+        "description": "@mcp.emit",
+        "handler": "mcp_emit",
+        "params": [
+          {
+            "name": "topic",
+            "type": "str",
+            "required": true,
+            "help": "@param.topic"
+          },
+          {
+            "name": "title",
+            "type": "str",
+            "required": false,
+            "default": "",
+            "help": "@param.title"
+          },
+          {
+            "name": "severity",
+            "type": "str",
+            "required": false,
+            "default": "info",
+            "help": "@param.severity"
+          },
+          {
+            "name": "payload_json",
+            "type": "str",
+            "required": false,
+            "default": "{}",
+            "help": "@param.payload_json"
+          }
+        ]
+      },
+      {
+        "name": "event_bus_events",
+        "description": "@mcp.events",
+        "handler": "mcp_events",
+        "params": [
+          {
+            "name": "topic",
+            "type": "str",
+            "required": false,
+            "default": "",
+            "help": "@param.topic"
+          },
+          {
+            "name": "limit",
+            "type": "int",
+            "required": false,
+            "default": 25,
+            "help": "@param.limit"
+          },
+          {
+            "name": "since_ts",
+            "type": "int",
+            "required": false,
+            "default": 0,
+            "help": "@param.since_ts"
+          }
+        ]
+      },
+      {
+        "name": "event_bus_watch",
+        "description": "@mcp.watch",
+        "handler": "mcp_watch",
+        "params": [
+          {
+            "name": "topic",
+            "type": "str",
+            "required": true,
+            "help": "@param.topic"
+          },
+          {
+            "name": "label",
+            "type": "str",
+            "required": false,
+            "default": "",
+            "help": "@param.label"
+          },
+          {
+            "name": "ttl_sec",
+            "type": "int",
+            "required": false,
+            "default": 1800,
+            "help": "@param.ttl_sec"
+          }
+        ]
+      },
+      {
+        "name": "event_bus_rules",
+        "description": "@mcp.rules",
+        "handler": "mcp_rules",
+        "params": []
+      }
+    ],
+    "cli": {
+      "command": "event-bus",
+      "help": "@cli.help",
+      "subcommands": [
+        {
+          "name": "status",
+          "implicit": true,
+          "help": "@cli.status",
+          "handler": "_cli_status",
+          "params": [
+            {
+              "name": "limit",
+              "type": "int",
+              "required": false,
+              "default": 10,
+              "help": "@param.limit"
+            }
+          ]
+        },
+        {
+          "name": "emit",
+          "help": "@cli.emit",
+          "handler": "_cli_emit",
+          "params": [
+            {
+              "name": "topic",
+              "type": "str",
+              "positional": true,
+              "required": true,
+              "help": "@param.topic"
+            },
+            {
+              "name": "title",
+              "type": "str",
+              "required": false,
+              "default": "",
+              "help": "@param.title"
+            },
+            {
+              "name": "severity",
+              "type": "str",
+              "required": false,
+              "default": "info",
+              "help": "@param.severity"
+            },
+            {
+              "name": "payload_json",
+              "type": "str",
+              "required": false,
+              "default": "{}",
+              "help": "@param.payload_json"
+            }
+          ]
+        },
+        {
+          "name": "tail",
+          "help": "@cli.tail",
+          "handler": "_cli_tail",
+          "params": [
+            {
+              "name": "topic",
+              "type": "str",
+              "required": false,
+              "default": "",
+              "help": "@param.topic"
+            },
+            {
+              "name": "limit",
+              "type": "int",
+              "required": false,
+              "default": 20,
+              "help": "@param.limit"
+            }
+          ]
+        },
+        {
+          "name": "rules",
+          "help": "@cli.rules",
+          "handler": "_cli_rules",
+          "params": []
+        }
+      ]
+    }
+  },
+  "presentation": {
+    "launcher": true,
+    "panel": "panel/index.html"
+  }
+}
