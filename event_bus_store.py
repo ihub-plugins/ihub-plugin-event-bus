@@ -24,15 +24,19 @@ def db_path() -> pathlib.Path:
 
 
 def host_theme() -> str:
-    settings_file = config_dir() / "settings.json"
-    if not settings_file.is_file():
-        return "dark"
+    """Read ihub's active wall theme (``dark`` | ``light``) from ``wall.yaml``."""
+    wall = config_dir() / "wall.yaml"
     try:
-        data = json.loads(settings_file.read_text(encoding="utf-8"))
-        theme = str(data.get("theme") or data.get("ui_theme") or "dark").lower()
-        return "light" if theme == "light" else "dark"
-    except Exception:
-        return "dark"
+        for line in wall.read_text(encoding="utf-8", errors="ignore").splitlines():
+            text = line.split("#", 1)[0].strip()
+            if not text.startswith("theme:"):
+                continue
+            value = text.split(":", 1)[1].strip().strip("'\"").lower()
+            if value in ("light", "dark"):
+                return value
+    except OSError:
+        pass
+    return "dark"
 
 
 class EventBusStore:

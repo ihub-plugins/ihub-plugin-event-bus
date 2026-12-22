@@ -65,6 +65,7 @@
 
   const state = {
     lang: 'en',
+    hostTheme: '',
     view: 'rules',
     snapshot: null,
   };
@@ -81,6 +82,7 @@
   }
 
   function applyLang() {
+    document.documentElement.lang = state.lang;
     $('brandTitle').textContent = L('brand');
     $('lRules').textContent = L('rules');
     $('lToday').textContent = L('today');
@@ -105,8 +107,9 @@
       const res = await fetch('/api/settings');
       if (res.ok) {
         const d = await res.json();
-        const lang = d.ui_language || (d.settings && d.settings.ui_language) || '';
-        if (String(lang).toLowerCase().startsWith('zh')) state.lang = 'zh-CN';
+        const lang = String(d.ui_language || (d.settings && d.settings.ui_language) || '').toLowerCase();
+        if (lang.startsWith('zh')) state.lang = 'zh-CN';
+        else if (lang.startsWith('en')) state.lang = 'en';
       }
     } catch (_) {}
     applyLang();
@@ -131,7 +134,8 @@
   function render() {
     const snap = state.snapshot;
     if (!snap) return;
-    document.body.classList.toggle('light', snap.theme === 'light');
+    const theme = state.hostTheme || snap.theme || 'dark';
+    document.body.classList.toggle('light', theme === 'light');
     const s = snap.summary || {};
     $('sRules').textContent = String(s.rules_active ?? 0);
     $('sToday').textContent = String(s.events_today ?? 0);
@@ -415,6 +419,16 @@
     closeModal();
     poll();
   };
+
+  // Host theme: the workbench posts { type: 'ihub:theme', theme } on load and on every switch.
+  window.addEventListener('message', (e) => {
+    if (e.source !== window.parent) return;
+    const m = e.data;
+    if (!m || m.type !== 'ihub:theme') return;
+    if (m.theme !== 'light' && m.theme !== 'dark') return;
+    state.hostTheme = m.theme;
+    if (state.snapshot) render();
+  });
 
   updateBinBanner();
   detectLang().then(() => {
